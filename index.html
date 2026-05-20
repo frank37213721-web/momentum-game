@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>林克的時靜之力：動量與衝量</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+    :root {
+      --sheikah: #4fc3f7; --stasis: #ffd700;
+      --force-blue: #1565c0; --panel: rgba(255,255,255,0.93);
+      --panel-border: #b0bec5; --dark: #1a2332;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans TC', sans-serif; background: #eaf4fb; color: var(--dark);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px; gap: 10px;
+    }
+    header {
+      text-align: center; padding: 10px 24px; background: var(--panel);
+      border-radius: 12px; border: 2px solid var(--sheikah);
+      box-shadow: 0 2px 12px rgba(79,195,247,0.2); width: 100%; max-width: 1100px;
+    }
+    header h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+    header p  { font-size: 13px; color: #546e7a; margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      padding: 8px 22px; border: 2px solid var(--panel-border); border-radius: 8px;
+      background: white; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; color: #546e7a; font-family: inherit;
+    }
+    .tab.active { background: var(--sheikah); border-color: var(--sheikah); color: white; box-shadow: 0 2px 8px rgba(79,195,247,0.4); }
+    .main-layout { display: flex; gap: 12px; width: 100%; max-width: 1100px; align-items: flex-start; }
+    #scene { border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); display: block; flex-shrink: 0; }
+    .side-panel { width: 288px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--panel); border-radius: 10px; border: 1.5px solid var(--panel-border);
+      padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h3 {
+      font-size: 12px; font-weight: 700; color: #37474f; margin-bottom: 10px;
+      text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1.5px solid #eceff1; padding-bottom: 6px;
+    }
+    .physics-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-bottom: 1px dotted #eceff1; }
+    .physics-row:last-child { border-bottom: none; }
+    .physics-label { color: #78909c; }
+    .physics-value { font-weight: 700; }
+    .physics-value.blue { color: var(--force-blue); }
+    .physics-value.yellow { color: #e65100; }
+    .btn {
+      display: block; width: 100%; padding: 10px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+      font-family: inherit; margin-bottom: 6px;
+    }
+    .btn:last-child { margin-bottom: 0; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-hit    { background: var(--force-blue); color: white; }
+    .btn-launch { background: var(--stasis); color: #333; }
+    .btn-reset  { background: #eceff1; color: #546e7a; border: 1.5px solid #b0bec5; }
+    .ctrl-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .ctrl-row label { font-size: 12px; color: #546e7a; font-weight: 700; }
+    .ctrl-row select { padding: 7px; border-radius: 6px; border: 1.5px solid #b0bec5; font-size: 13px; background: white; font-family: inherit; }
+    .ctrl-row input[type=range] { width: 100%; accent-color: var(--force-blue); }
+    .range-display { font-size: 13px; font-weight: 700; text-align: center; background: #f5f5f5; border-radius: 6px; padding: 4px; }
+    .calc-box { background: #f8f9fa; border-radius: 8px; padding: 10px; font-size: 12px; line-height: 2.1; margin: 8px 0; }
+    .answer-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .answer-row input[type=number] { flex: 1; padding: 8px; border-radius: 6px; border: 1.5px solid #b0bec5; font-size: 14px; font-family: inherit; }
+    .answer-row input:focus { outline: none; border-color: var(--sheikah); }
+    .answer-row .btn { flex-shrink: 0; width: auto; padding: 8px 14px; margin-bottom: 0; }
+    #status-msg {
+      font-size: 13px; font-weight: 700; color: #37474f; text-align: center;
+      min-height: 52px; padding: 10px; border-radius: 8px; background: #f5f5f5;
+      display: flex; align-items: center; justify-content: center; line-height: 1.5;
+    }
+    #status-msg.success { background: #e8f5e9; color: #2e7d32; }
+    #status-msg.fail    { background: #ffebee; color: #c62828; }
+    #status-msg.warn    { background: #fff8e1; color: #f57f17; }
+    .legend { display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>⚡ 林克的時靜之力：動量與衝量教學模擬器 ⚡</h1>
+  <p>探索衝量（J = FΔt）如何改變石頭動量，運用物理知識讓石頭越過河岸！</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="tab-demo" onclick="switchMode('demo')">① 概念示範：揮棒擊石</button>
+  <button class="tab" id="tab-challenge" onclick="switchMode('challenge')">② 挑戰關卡：飛越河岸</button>
+</div>
+
+<div class="main-layout">
+  <canvas id="scene" width="780" height="490"></canvas>
+
+  <div class="side-panel">
+    <div class="card">
+      <h3>向量圖例</h3>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#1565c0"></div>
+          <span><b style="color:#1565c0">藍色箭頭</b>：施力 F（木棒對石頭）</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#f9a825"></div>
+          <span><b style="color:#e65100">黃色箭頭</b>：動量 p = mv（累積）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>物理數值</h3>
+      <div class="physics-row"><span class="physics-label">石頭質量 m</span><span class="physics-value">1 kg</span></div>
+      <div class="physics-row"><span class="physics-label">每次擊力 F</span><span class="physics-value blue">80 N</span></div>
+      <div class="physics-row"><span class="physics-label">擊打時間 Δt</span><span class="physics-value">0.1 s</span></div>
+      <div class="physics-row"><span class="physics-label">每次衝量 J = FΔt</span><span class="physics-value yellow">8 N·s</span></div>
+      <div class="physics-row"><span class="physics-label">每次速度增量 Δv</span><span class="physics-value yellow">8 m/s</span></div>
+    </div>
+
+    <!-- Demo controls -->
+    <div class="card" id="card-demo">
+      <h3>示範操作</h3>
+      <p style="font-size:12px;color:#78909c;margin-bottom:10px;">
+        觀察施力（藍）在 0.1s 內給石頭帶來動量（黃）<br>
+        擊打後問學生：黃色箭頭代表什麼？
+      </p>
+      <button class="btn btn-hit" id="btn-hit" onclick="demoHit()">揮棒擊打（Δt = 0.1s）</button>
+      <button class="btn btn-reset" onclick="reset()">重設場景</button>
+    </div>
+
+    <!-- Challenge controls -->
+    <div class="card" id="card-challenge" style="display:none;">
+      <h3>挑戰設定</h3>
+      <div class="ctrl-row">
+        <label>擊打次數 n（決定初速大小）</label>
+        <select id="hit-count" onchange="onSettingChange()">
+          <option value="2">2 次 → v₀ = 16 m/s</option>
+          <option value="3" selected>3 次 → v₀ = 24 m/s</option>
+          <option value="4">4 次 → v₀ = 32 m/s</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <label>擊打角度 θ（仰角）</label>
+        <input type="range" id="angle-slider" min="5" max="85" value="35" oninput="onSettingChange()">
+        <div class="range-display" id="angle-display">θ = 35°</div>
+      </div>
+      <div class="calc-box">
+        <b>計算過程：</b><br>
+        p = n × J = <span id="calc-p">—</span><br>
+        v = p / m = <span id="calc-v">—</span><br>
+        R = v²sin(2θ) / g = <span id="calc-R" style="color:#c62828;font-weight:700">—</span>
+      </div>
+      <div style="font-size:12px;color:#546e7a;margin-bottom:4px;font-weight:700;">
+        輸入你算的落點距離（公尺）：
+      </div>
+      <div class="answer-row">
+        <input type="number" id="student-answer" placeholder="例：15.3" step="0.1">
+        <button class="btn btn-launch" id="btn-launch" onclick="launch()">發射！</button>
+      </div>
+      <button class="btn btn-reset" onclick="reset()">重設</button>
+    </div>
+
+    <div id="status-msg">等待操作...</div>
+  </div>
+</div>
+
+<script>
+// ── 物理常數 ─────────────────────────────────────────────────
+const G      = 9.8;        // 重力加速度 m/s²
+const F_HIT  = 80;         // 每次擊力 N
+const DT_HIT = 0.1;        // 擊打時間 s
+const J_HIT  = F_HIT * DT_HIT;  // 衝量 8 N·s
+const M_ROCK = 1.0;        // 石頭質量 kg
+// 每次擊打速度增量 = J/m = 8 m/s
+
+// ── 畫布幾何 ─────────────────────────────────────────────────
+const SCALE   = 20;        // 1m = 20px
+const GND_Y   = 410;       // 地面 y 座標
+const LINK_X  = 75;        // Link 位置
+const ROCK0_X = 110;       // 石頭起始 x
+const ROCK0_Y = GND_Y - 13;
+
+// 河流：距石頭 4–10m；目標：11–22m
+const RIVER_L  = ROCK0_X + 4  * SCALE;  // 190px
+const RIVER_R  = ROCK0_X + 10 * SCALE;  // 310px
+const TARGET_L = ROCK0_X + 11 * SCALE;  // 330px
+const TARGET_R = ROCK0_X + 22 * SCALE;  // 550px
+
+// ── 狀態 ────────────────────────────────────────────────────
+let mode = 'demo';
+let animId = null;
+let lastTime = null;
+
+let rock = { x: ROCK0_X, y: ROCK0_Y, vx: 0, vy: 0 };
+let demo = { phase: 'idle', timer: 0, forceAngle: -Math.PI / 4, totalMomentum: { x: 0, y: 0 } };
+let ch   = { launched: false, done: false, studentAnswer: 0 };
+let particles = [], trail = [];
+
+const canvas = document.getElementById('scene');
+const ctx    = canvas.getContext('2d');
+
+// ── 模式切換 ─────────────────────────────────────────────────
+function switchMode(m) {
+  mode = m;
+  document.getElementById('tab-demo').classList.toggle('active', m === 'demo');
+  document.getElementById('tab-challenge').classList.toggle('active', m === 'challenge');
+  document.getElementById('card-demo').style.display      = m === 'demo'      ? 'block' : 'none';
+  document.getElementById('card-challenge').style.display = m === 'challenge' ? 'block' : 'none';
+  reset();
+}
+
+function reset() {
+  cancelAnimationFrame(animId); lastTime = null;
+  rock = { x: ROCK0_X, y: ROCK0_Y, vx: 0, vy: 0 };
+  demo = { phase: 'idle', timer: 0, forceAngle: -Math.PI / 4, totalMomentum: { x: 0, y: 0 } };
+  ch   = { launched: false, done: false, studentAnswer: 0 };
+  particles = []; trail = [];
+
+  const bh = document.getElementById('btn-hit');
+  if (bh) { bh.disabled = false; bh.textContent = '揮棒擊打（Δt = 0.1s）'; }
+  const bl = document.getElementById('btn-launch'); if (bl) bl.disabled = false;
+  const an = document.getElementById('student-answer'); if (an) an.value = '';
+  setStatus('等待操作...', '');
+  if (mode === 'challenge') updateCalcDisplay();
+  animId = requestAnimationFrame(loop);
+}
+
+// ── 示範模式 ─────────────────────────────────────────────────
+function demoHit() {
+  if (demo.phase !== 'idle' && demo.phase !== 'done') return;
+  if (demo.phase === 'done') { rock.vx = 0; rock.vy = 0; trail = []; }
+  demo.phase = 'hitting'; demo.timer = 0;
+  document.getElementById('btn-hit').disabled = true;
+  setStatus('施力中（0.1s）... 觀察藍色施力箭頭！', '');
+}
+
+// ── 挑戰模式 ─────────────────────────────────────────────────
+function getChSettings() {
+  const n     = parseInt(document.getElementById('hit-count').value);
+  const theta = parseFloat(document.getElementById('angle-slider').value) * Math.PI / 180;
+  return { n, theta };
+}
+
+function onSettingChange() {
+  document.getElementById('angle-display').textContent =
+    'θ = ' + document.getElementById('angle-slider').value + '°';
+  updateCalcDisplay();
+}
+
+function updateCalcDisplay() {
+  const { n, theta } = getChSettings();
+  const p = n * J_HIT;
+  const v = p / M_ROCK;
+  const R = (v * v * Math.sin(2 * theta)) / G;
+  document.getElementById('calc-p').textContent = p.toFixed(0) + ' N·s';
+  document.getElementById('calc-v').textContent = v.toFixed(1) + ' m/s';
+  document.getElementById('calc-R').textContent = R.toFixed(2) + ' m';
+}
+
+function launch() {
+  const s = document.getElementById('student-answer').value;
+  if (!s) { setStatus('請先輸入計算的落點距離！', 'warn'); return; }
+  const { n, theta } = getChSettings();
+  const p = n * J_HIT, v = p / M_ROCK;
+  rock.vx = v * Math.cos(theta);
+  rock.vy = -v * Math.sin(theta);
+  ch.launched = true; ch.studentAnswer = parseFloat(s);
+  document.getElementById('btn-launch').disabled = true;
+  setStatus('⏱ 時靜解除！石頭起飛！', '');
+  spawnParticles(rock.x, rock.y, 30);
+}
+
+// ── 粒子系統（Stasis 特效） ──────────────────────────────────
+function spawnParticles(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 3;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                     life: 1, decay: 0.015 + Math.random() * 0.02, r: 2 + Math.random() * 4 });
+  }
+}
+
+// ── 主迴圈 ───────────────────────────────────────────────────
+function loop(ts) {
+  if (!lastTime) lastTime = ts;
+  const dt = Math.min((ts - lastTime) / 1000, 0.05);
+  lastTime = ts;
+  update(dt); draw();
+  animId = requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  particles = particles.filter(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= p.decay; return p.life > 0;
+  });
+
+  if (mode === 'demo') {
+    if (demo.phase === 'hitting') {
+      demo.timer += dt;
+      const prog = Math.min(demo.timer / DT_HIT, 1);
+      demo.totalMomentum.x = J_HIT * prog * Math.cos(demo.forceAngle);
+      demo.totalMomentum.y = J_HIT * prog * Math.sin(demo.forceAngle);
+      if (demo.timer >= DT_HIT) {
+        rock.vx = demo.totalMomentum.x / M_ROCK;
+        rock.vy = demo.totalMomentum.y / M_ROCK;
+        demo.phase = 'flying';
+        spawnParticles(rock.x, rock.y, 20);
+        setStatus('問學生：黃色箭頭代表什麼？為何擊打後才長出來？', '');
+      }
+    }
+    if (demo.phase === 'flying') {
+      rock.vy += G * dt;
+      rock.x  += rock.vx * dt * SCALE;
+      rock.y  += rock.vy * dt * SCALE;
+      trail.push({ x: rock.x, y: rock.y });
+      if (trail.length > 80) trail.shift();
+      if (rock.y >= ROCK0_Y) {
+        rock.y = ROCK0_Y; rock.vx = 0; rock.vy = 0;
+        demo.phase = 'done';
+        document.getElementById('btn-hit').disabled = false;
+        document.getElementById('btn-hit').textContent = '再次擊打！';
+        setStatus('石頭落地！動量歸零。\n可再擊打，觀察動量如何累積。', '');
+      }
+    }
+  }
+
+  if (mode === 'challenge' && ch.launched && !ch.done) {
+    rock.vy += G * dt;
+    rock.x  += rock.vx * dt * SCALE;
+    rock.y  += rock.vy * dt * SCALE;
+    trail.push({ x: rock.x, y: rock.y });
+    if (trail.length > 150) trail.shift();
+    if (rock.y >= ROCK0_Y) {
+      rock.y = ROCK0_Y; rock.vx = 0; rock.vy = 0;
+      ch.done = true; evaluate();
+    }
+  }
+}
+
+function evaluate() {
+  const R   = (rock.x - ROCK0_X) / SCALE;
+  const err = Math.abs(ch.studentAnswer - R);
+  const inTgt = rock.x >= TARGET_L && rock.x <= TARGET_R;
+  const inRiv = rock.x > RIVER_L  && rock.x < RIVER_R;
+  if (inTgt && err <= 1.0)
+    setStatus('🏆 傳奇！精準落點 ' + R.toFixed(2) + 'm，計算誤差 ' + err.toFixed(2) + 'm！', 'success');
+  else if (inTgt)
+    setStatus('落點正確！真實 ' + R.toFixed(2) + 'm，你算 ' + ch.studentAnswer + 'm，差 ' + err.toFixed(2) + 'm', 'warn');
+  else if (inRiv)
+    setStatus('噗通！掉進河裡！真實落點 ' + R.toFixed(2) + 'm，調整角度或次數再試！', 'fail');
+  else
+    setStatus('落點不在目標區！真實 ' + R.toFixed(2) + 'm，目標是 11–22m，重新計算！', 'fail');
+}
+
+// ── 繪圖 ─────────────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawSky(); drawGround();
+  if (mode === 'challenge') drawWaterAndTarget();
+  drawLink(); drawTrail(); drawRock(); drawArrows(); drawParticles();
+  if (mode === 'challenge') drawDistanceMarks();
+  drawInfoOverlay();
+}
+
+function drawSky() {
+  const g = ctx.createLinearGradient(0, 0, 0, GND_Y);
+  g.addColorStop(0, '#b8dcf0'); g.addColorStop(0.5, '#d4ecf7'); g.addColorStop(1, '#eaf4fb');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, GND_Y);
+  // 遠山剪影
+  ctx.fillStyle = 'rgba(160,200,230,0.35)';
+  ctx.beginPath(); ctx.moveTo(0, GND_Y);
+  ctx.bezierCurveTo(130, GND_Y - 70, 290, GND_Y - 40, 430, GND_Y - 88);
+  ctx.bezierCurveTo(570, GND_Y - 115, 690, GND_Y - 50, 780, GND_Y);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawGround() {
+  const g = ctx.createLinearGradient(0, GND_Y, 0, canvas.height);
+  g.addColorStop(0, '#7ec875'); g.addColorStop(0.4, '#5aaa52'); g.addColorStop(1, '#3d7a38');
+  ctx.fillStyle = g; ctx.fillRect(0, GND_Y, canvas.width, canvas.height - GND_Y);
+  ctx.strokeStyle = '#4a8e43'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, GND_Y); ctx.lineTo(canvas.width, GND_Y); ctx.stroke();
+}
+
+function drawWaterAndTarget() {
+  // 河流
+  const rg = ctx.createLinearGradient(RIVER_L, 0, RIVER_R, 0);
+  rg.addColorStop(0, '#5ba4d4'); rg.addColorStop(0.5, '#42aee8'); rg.addColorStop(1, '#5ba4d4');
+  ctx.fillStyle = rg; ctx.fillRect(RIVER_L, GND_Y, RIVER_R - RIVER_L, canvas.height - GND_Y);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    const rx = RIVER_L + 12 + i * 35;
+    ctx.beginPath(); ctx.moveTo(rx, GND_Y + 14); ctx.lineTo(rx + 18, GND_Y + 14); ctx.stroke();
+  }
+  ctx.fillStyle = '#1565c0'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('河流', (RIVER_L + RIVER_R) / 2, GND_Y + 32);
+
+  // 目標區（呼吸動畫）
+  const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 500);
+  ctx.fillStyle = 'rgba(76,175,80,' + (0.22 + 0.08 * pulse) + ')';
+  ctx.fillRect(TARGET_L, GND_Y, TARGET_R - TARGET_L, canvas.height - GND_Y);
+  ctx.setLineDash([7, 4]);
+  ctx.strokeStyle = 'rgba(46,125,50,' + (0.7 + 0.3 * pulse) + ')'; ctx.lineWidth = 3;
+  ctx.strokeRect(TARGET_L, GND_Y, TARGET_R - TARGET_L, canvas.height - GND_Y);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#2e7d32'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('目標著陸區', (TARGET_L + TARGET_R) / 2, GND_Y + 32);
+}
+
+function drawLink() {
+  const lx = LINK_X, ly = GND_Y;
+  // 陰影
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  ctx.beginPath(); ctx.ellipse(lx, ly + 2, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // 腿
+  ctx.fillStyle = '#5d3a1a';
+  ctx.fillRect(lx - 9, ly - 26, 8, 25); ctx.fillRect(lx + 1, ly - 26, 8, 25);
+  // 綠色外衣
+  ctx.fillStyle = '#4caf50'; ctx.fillRect(lx - 13, ly - 56, 26, 32);
+  // 手臂
+  ctx.fillStyle = '#f5cba7';
+  ctx.fillRect(lx - 21, ly - 54, 9, 20); ctx.fillRect(lx + 12, ly - 54, 9, 20);
+  // 頭
+  ctx.beginPath(); ctx.arc(lx, ly - 62, 13, 0, Math.PI * 2); ctx.fill();
+  // 金髮
+  ctx.fillStyle = '#f0c030';
+  ctx.beginPath(); ctx.arc(lx, ly - 70, 12, Math.PI, 0); ctx.fill();
+  // 帽子（三角形）
+  ctx.fillStyle = '#4caf50'; ctx.beginPath();
+  ctx.moveTo(lx - 5, ly - 78); ctx.lineTo(lx + 3, ly - 96); ctx.lineTo(lx + 14, ly - 72);
+  ctx.closePath(); ctx.fill();
+  // 木棒（方向跟隨挑戰角度）
+  const sa = (mode === 'challenge' && !ch.launched) ? -getChSettings().theta : -Math.PI * 0.55;
+  ctx.strokeStyle = '#795548'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(lx + 10, ly - 48);
+  ctx.lineTo(lx + 10 + 44 * Math.cos(sa), ly - 48 + 44 * Math.sin(sa));
+  ctx.stroke(); ctx.lineCap = 'butt';
+  // 標籤
+  ctx.fillStyle = '#546e7a'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Link', lx, ly + 16);
+}
+
+function drawRock() {
+  const { x, y } = rock;
+  const frozen = (mode === 'challenge' && !ch.launched) ||
+                 (mode === 'demo' && demo.phase === 'hitting');
+
+  if (frozen) {
+    const pulse = 0.6 + 0.4 * Math.sin(Date.now() / 180);
+    // 黃色光暈
+    const gl = ctx.createRadialGradient(x, y, 5, x, y, 30);
+    gl.addColorStop(0,   'rgba(255,215,0,' + (0.55 * pulse) + ')');
+    gl.addColorStop(0.5, 'rgba(255,165,0,' + (0.25 * pulse) + ')');
+    gl.addColorStop(1,   'rgba(255,165,0,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill();
+    // 晶體碎片
+    ctx.strokeStyle = 'rgba(255,215,0,' + (0.8 * pulse) + ')'; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + Date.now() / 700;
+      ctx.beginPath();
+      ctx.moveTo(x + 8 * Math.cos(a), y + 8 * Math.sin(a));
+      ctx.lineTo(x + 18 * Math.cos(a + 0.4), y + 18 * Math.sin(a + 0.4));
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,215,0,' + (0.8 * pulse) + ')';
+    ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('STASIS', x, y - 36);
+  }
+
+  // 陰影
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(x, GND_Y + 2, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // 石頭本體
+  const rg = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 13);
+  rg.addColorStop(0, '#ecf0f1'); rg.addColorStop(0.6, '#95a5a6'); rg.addColorStop(1, '#6c7a7d');
+  ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2);
+  ctx.fillStyle = rg; ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function drawArrows() {
+  if (mode === 'demo') {
+    if (demo.phase === 'hitting') {
+      drawArrow(rock.x, rock.y,
+        rock.x + 75 * Math.cos(demo.forceAngle),
+        rock.y + 75 * Math.sin(demo.forceAngle),
+        '#1565c0', 4, 'F（施力）');
+    }
+    const pm = Math.hypot(demo.totalMomentum.x, demo.totalMomentum.y);
+    if (pm > 0.1) {
+      drawArrow(rock.x, rock.y,
+        rock.x + demo.totalMomentum.x * 2.2,
+        rock.y + demo.totalMomentum.y * 2.2,
+        '#f9a825', 5, 'p = ' + pm.toFixed(1) + ' N·s');
+    }
+  }
+  if (mode === 'challenge') {
+    const { n, theta } = getChSettings(); const p = n * J_HIT;
+    if (!ch.launched) {
+      drawArrow(rock.x, rock.y, rock.x + 72 * Math.cos(-theta), rock.y + 72 * Math.sin(-theta),
+        '#1565c0', 4, 'F  θ=' + Math.round(theta * 180 / Math.PI) + '°');
+      drawArrow(rock.x, rock.y,
+        rock.x + p * 2.2 * Math.cos(-theta), rock.y + p * 2.2 * Math.sin(-theta),
+        '#f9a825', 5, 'p = ' + p.toFixed(0) + ' N·s');
+    } else if (!ch.done) {
+      const spd = Math.hypot(rock.vx, rock.vy), ang = Math.atan2(rock.vy, rock.vx);
+      drawArrow(rock.x, rock.y,
+        rock.x + spd * 3 * Math.cos(ang), rock.y + spd * 3 * Math.sin(ang),
+        '#f9a825', 4, 'p');
+    }
+  }
+}
+
+function drawArrow(x1, y1, x2, y2, color, width, label) {
+  const dx = x2 - x1, dy = y2 - y1;
+  if (Math.hypot(dx, dy) < 5) return;
+  const angle = Math.atan2(dy, dx), head = 13;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = width; ctx.lineCap = 'round';
+  ctx.shadowColor = color; ctx.shadowBlur = 7;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(angle - 0.38), y2 - head * Math.sin(angle - 0.38));
+  ctx.lineTo(x2 - head * Math.cos(angle + 0.38), y2 - head * Math.sin(angle + 0.38));
+  ctx.closePath(); ctx.fill();
+  if (label) {
+    ctx.shadowColor = 'white'; ctx.shadowBlur = 5;
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(label, x2 + 8 * Math.cos(angle) - 4, y2 + 8 * Math.sin(angle) + 4);
+  }
+  ctx.restore();
+}
+
+function drawTrail() {
+  if (trail.length < 2) return;
+  ctx.save(); ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = 'rgba(100,181,246,0.65)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(trail[0].x, trail[0].y);
+  for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i].x, trail[i].y);
+  ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.save(); ctx.globalAlpha = p.life;
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+    g.addColorStop(0, '#fff9c4'); g.addColorStop(1, 'rgba(255,200,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawDistanceMarks() {
+  ctx.fillStyle = '#546e7a'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+  ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.lineWidth = 1;
+  for (let d = 4; d <= 24; d += 2) {
+    const px = ROCK0_X + d * SCALE;
+    if (px > canvas.width - 10) break;
+    ctx.beginPath(); ctx.moveTo(px, GND_Y); ctx.lineTo(px, GND_Y + 10); ctx.stroke();
+    ctx.fillText(d + 'm', px, GND_Y + 22);
+  }
+  if (ch.done) {
+    const lx = rock.x;
+    const R  = ((lx - ROCK0_X) / SCALE).toFixed(2);
+    ctx.strokeStyle = '#e53935'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(lx, GND_Y - 18); ctx.lineTo(lx, GND_Y + 40); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e53935'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('落點 ' + R + 'm', lx, GND_Y - 22);
+  }
+}
+
+function drawInfoOverlay() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,32,50,0.72)';
+  const h = mode === 'demo' ? 66 : 86;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(10, 10, 215, h, 8);
+  else ctx.rect(10, 10, 215, h);
+  ctx.fill();
+  ctx.fillStyle = '#e0f4ff'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+
+  if (mode === 'demo') {
+    const pm = Math.hypot(demo.totalMomentum.x, demo.totalMomentum.y);
+    ctx.fillText('動量 |p| = ' + pm.toFixed(2) + ' kg·m/s', 18, 30);
+    ctx.fillText('速度  v  = ' + (pm / M_ROCK).toFixed(2) + ' m/s', 18, 48);
+    ctx.fillText('（p = mv，m = 1 kg）', 18, 66);
+  } else {
+    const { n, theta } = getChSettings();
+    const p = n * J_HIT, v = p / M_ROCK;
+    const R = (v * v * Math.sin(2 * theta)) / G;
+    ctx.fillText('n = ' + n + ' 次，θ = ' + Math.round(theta * 180 / Math.PI) + '°', 18, 30);
+    ctx.fillText('初速 v₀ = ' + v.toFixed(1) + ' m/s', 18, 48);
+    ctx.fillText('預測落點 R = ' + R.toFixed(2) + ' m', 18, 66);
+    if (ch.done) {
+      ctx.fillStyle = '#ffcc80';
+      ctx.fillText('實際落點 = ' + ((rock.x - ROCK0_X) / SCALE).toFixed(2) + ' m', 18, 84);
+    }
+  }
+  ctx.restore();
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('status-msg');
+  el.textContent = msg; el.className = cls || '';
+}
+
+window.onload = () => { updateCalcDisplay(); reset(); };
+</script>
+</body>
+</html>
